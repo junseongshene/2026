@@ -95,15 +95,30 @@
     </div>
   </section>
 
+  <!-- CAM (II.1b): the camera chapter -->
+  <section class="ov ov6" id="ov6" aria-label="카메라가 본 나">
+    <h2 class="scene-title scene-title--cam" id="cam-title"></h2>
+    <p class="sub cam-sub" id="cam-sub"></p>
+    <div class="cam-actions mono">
+      <button type="button" class="ab" id="cam-btn"></button>
+      <button type="button" class="ab" id="loc-btn"></button>
+      <button type="button" class="ab" id="mic-btn"></button>
+    </div>
+    <p class="note mono cam-note" id="cam-note"></p>
+    <p class="cam-quote mono" id="cam-quote"></p>
+  </section>
+
   <div class="track" id="track" aria-hidden="true"></div>
 
   <script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
   <script src="content.js?v=s1"></script>
   <script src="signals.js?v=s1"></script>
+  <script src="collect.js?v=s1"></script>
   <script src="ascii/stage.js?v=s1"></script>
   <script src="ascii/objects.js?v=s1"></script>
   <script src="ascii/motion.js?v=s1"></script>
   <script src="ascii/video.js?v=s1"></script>
+  <script src="ascii/cam.js?v=s1"></script>
   <script src="main.js?v=s1"></script>
   <script type="module" src="ascii/render3d.js?v=s1"></script>
 </body>

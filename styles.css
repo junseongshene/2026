@@ -223,3 +223,16 @@ body {
 /* S2: the stream sits under the camera cluster */
 .ov2 .stream { position: absolute; left: var(--gx); width: calc(50vw - 1.6 * var(--gx)); bottom: 11vh; height: 27vh; }
 @media (max-width: 760px) { .ov2 .stream { display: none; } }
+
+/* ───────── CAM chapter (II.1b) ───────── */
+.ov6 .scene-title--cam { margin-top: 2.2vh; font-size: clamp(1.6rem, 3.6vw, 4.4rem); max-width: 31vw; line-height: 0.98; }
+.cam-sub { max-width: 28vw; margin-top: 2vh; }
+.cam-actions { position: absolute; left: var(--gx); top: 56vh; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.ab { background: none; border: 0; padding: 4px 0; font: inherit; font-size: 0.82rem; color: #000; text-align: left; cursor: pointer; }
+.ab:hover, .ab:focus-visible { background: #000; color: #fff; outline: 0; }
+.ab[disabled] { opacity: 0.4; cursor: default; }
+.ab[disabled]:hover { background: none; color: #000; }
+.cam-note { position: absolute; left: var(--gx); bottom: 4vh; max-width: 40ch; }
+.cam-quote { position: absolute; right: var(--gx); bottom: 4vh; max-width: 54ch; margin: 0; font-size: 0.68rem; line-height: 1.5; text-align: left; }
+@media (max-width: 760px) { .ov6 .scene-title--cam, .cam-sub { max-width: 90vw; } .cam-actions { top: 62vh; } .cam-quote { display: none; } }
+.ov6 .scene-title--cam, .cam-sub { word-break: keep-all; }

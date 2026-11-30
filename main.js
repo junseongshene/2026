@@ -141,7 +141,17 @@
 
   function allLogLines() {
     const s = snapshot();
-    return ORDERED_KEYS.map((k) => logLine(k, s[k]));
+    const lines = ORDERED_KEYS.map((k) => logLine(k, s[k]));
+    const seen = new Set(ORDERED_KEYS.map((k) => ALIAS[k] || k));
+    if (window.COLLECT) {
+      window.COLLECT.profile().forEach((r) => {
+        if (!seen.has(r.k) && r.v !== "") lines.push(logLine(r.k, r.v));
+      });
+      lines.push(logLine("fingerprint", window.COLLECT.fingerprint()));
+    }
+    const Cm = window.ASCII.Cam;
+    if (Cm && Cm.strip.length) lines.push(logLine("camera_stills_in_memory", Cm.strip.length));
+    return lines;
   }
 
   /* ═════════════ acts (the scroll timeline) ═════════════ */
@@ -151,6 +161,7 @@
     { id: "s2", vh: 320 },
     { id: "t23", vh: 150 },
     { id: "s3", vh: 320 },
+    { id: "cam", vh: 330 },
     { id: "t34", vh: 100 },
     { id: "s4", vh: 450 },
     { id: "t45", vh: 90 },
@@ -191,6 +202,7 @@
       case "s2": return 2;
       case "t23": return p < 0.5 ? 2 : 3;
       case "s3": return 3;
+      case "cam": return 3;
       case "t34": return p < 0.5 ? 3 : 4;
       case "s4": return 4;
       case "t45": return p < 0.5 ? 4 : 5;
@@ -559,6 +571,8 @@
     D.keys = 0;
     S4.extra.length = 0;
     S3.labels = [];
+    if (window.COLLECT) window.COLLECT.wipe();
+    if (window.ASCII.Cam) window.ASCII.Cam.stop();
     clearCookies();
     try {
       sessionStorage.removeItem("exhibition_visitor_id");
@@ -644,6 +658,130 @@
     lastCyl = c;
   }
 
+  /* ═════════════ CAM chapter: what the camera gives away ═════════════ */
+  const CAM_COPY = {
+    title: "방 안의 모든 것이 신호가 된다",
+    sub: "카메라를 켜면 내 얼굴이 ASCII로 그려진다. 같은 프레임에서 소프트웨어가 읽는 것은 조도, 움직임, 색, 그리고 얼굴의 수다. 이 영상은 이 기기 밖으로 나가지 않는다.",
+    note: "카메라 · 위치 · 마이크는 버튼을 누르고 브라우저가 허용할 때만 켜진다. 언제든 끌 수 있고, 마지막 장에서 남은 기록이 지워진다.",
+    quote: "The telescreen received and transmitted simultaneously.  — 1984, l.94",
+  };
+  const CAMUI = { cache: null, cacheAt: 0, fp: "" };
+
+  function camRect() {
+    const { cols, rows } = Stage;
+    const h = Math.floor(rows * 0.54);
+    const w = Math.min(Math.floor(h * Stage.aspect * 1.25), Math.floor(cols * 0.44));
+    return { x: Math.floor(cols * 0.36), y: Math.floor(rows * 0.14), w, h };
+  }
+
+  function camProfile(now) {
+    if (!CAMUI.cache || now - CAMUI.cacheAt > 700) {
+      CAMUI.cache = window.COLLECT ? window.COLLECT.profile() : [];
+      CAMUI.fp = window.COLLECT ? window.COLLECT.fingerprint() : "";
+      CAMUI.cacheAt = now;
+    }
+    return CAMUI.cache;
+  }
+
+  function drawCamAct(buf, p) {
+    const { cols, rows } = Stage;
+    const Cm = window.ASCII.Cam;
+    const Co = window.COLLECT;
+    const now = performance.now();
+    buf.clear(false);
+    // ledger paper: faint registration marks
+    for (let y = 2; y < rows; y += 6) for (let x = 4; x < cols; x += 12) buf.set(x, y, 43, 0, 46);
+    const r = camRect();
+    const prof = camProfile(now);
+    const get = (k) => {
+      const f = prof.find((q) => q.k === k);
+      return f ? f.v : "";
+    };
+    let live = false;
+    if (Cm && Cm.state === "live") live = Cm.draw(buf, r, { id: CAMUI.fp.slice(0, 6), gain: clamp(p / 0.12, 0.05, 1) });
+    if (!live) {
+      OB.bracket(buf, r.x - 1, r.y - 1, r.x + r.w, r.y + r.h, 6);
+      const lx = (Stage.ptr.x / cols - 0.5) * 2;
+      const ly = (Stage.ptr.y / rows - 0.5) * 2;
+      OB.drawEye(buf, r.x + r.w / 2, r.y + r.h / 2, r.w * 0.38, r.h * 0.34, lx, ly, 1);
+      const msg = !Cm || Cm.state === "idle" ? "CAMERA: OFF" : Cm.state === "asking" ? "CAMERA: WAITING FOR PERMISSION" : Cm.state === "denied" ? "CAMERA: DENIED" : Cm.state === "off" ? "CAMERA: OFF (stills kept in memory)" : "CAMERA: UNAVAILABLE";
+      buf.text(r.x, r.y - 2, "CAM 02  " + msg, 0);
+      const sub = Cm && Cm.state === "denied" ? "거부해도 이미 읽힌 것이 있다 →" : "이 눈은 마우스를 따라가고 있다";
+      buf.text(r.x, r.y + r.h + 2, sub, 0, 200);
+    }
+    // right column: what a single frame gives away + sensors
+    const rx = r.x + r.w + 3;
+    let ry = r.y;
+    const line = (s, lvl) => {
+      if (rx < cols - 4) buf.text(rx, ry, String(s).slice(0, Math.max(0, cols - rx - 2)), 0, lvl);
+      ry += 1;
+    };
+    line("== READ FROM ONE FRAME ==");
+    if (live && Cm) Cm.inferences().forEach(([k, v]) => line(k.padEnd(7) + v));
+    else line("(camera off — no frame to read)", 140);
+    ry += 1;
+    line("== SENSORS ==");
+    line("LOC     " + (Co && Co.loc ? Co.loc.lat + ", " + Co.loc.lon + "  (rounded)" : "off"));
+    const lv = Co && Co.mic.on ? Math.round(Co.mic.level * 12) : 0;
+    line("MIC     " + (Co && Co.mic.on ? "[" + "#".repeat(lv).padEnd(12, "-") + "]" : "off"));
+    line("DEVICES cam=" + get("cameras") + " mic=" + get("microphones") + " spk=" + get("speakers"));
+    ry += 1;
+    line("== READ WITHOUT ASKING ==");
+    line("GPU     " + get("gpu").slice(0, 34));
+    line("FONTS   " + get("fonts_found"));
+    line("CANVAS  " + get("canvas_hash") + "  AUDIO " + get("audio_hash"));
+    line("BATTERY " + (get("battery_level") || "n/a") + " " + (get("battery_charging") === "true" ? "charging" : ""));
+    line("ZONE    " + get("timezone") + "  " + get("local_time"));
+    line("TYPING  " + get("key_rhythm_ms") + "ms between keys");
+    line("MOUSE   " + get("mouse_distance_px") + "px  turns=" + get("mouse_turns"));
+    ry += 1;
+    line("SUBJECT #" + CAMUI.fp, 255);
+    line("(no cookie needed)", 150);
+    // filmstrip of stills
+    if (Cm && Cm.strip.length) {
+      const sy = r.y + r.h + 4;
+      buf.text(r.x, sy - 1, "MEMORY (this tab only) frames=" + Cm.strip.length, 0, 200);
+      Cm.drawStrip(buf, r.x, sy, r.w + 20);
+    }
+  }
+
+  function updateCamUi() {
+    const Cm = window.ASCII.Cam;
+    const Co = window.COLLECT;
+    if (!Cm || !Co) return;
+    const cb = $("cam-btn");
+    const st = Cm.state;
+    cb.textContent = st === "live" ? "[ 카메라 끄기 ]" : st === "asking" ? "[ 브라우저의 허용창을 확인하세요 ]" : st === "denied" ? "[ 카메라 거부됨 ]" : st === "unavailable" ? "[ 이 기기에서는 카메라를 쓸 수 없음 ]" : "[ 카메라 켜기 — 이 기기 안에서만 처리됩니다 ]";
+    cb.disabled = st === "asking" || st === "denied" || st === "unavailable";
+    $("loc-btn").textContent = Co.loc ? "[ 위치 읽힘: " + Co.loc.lat + ", " + Co.loc.lon + " ]" : Co.perm.geolocation === "denied" ? "[ 위치 거부됨 ]" : "[ 대략적인 위치 읽게 하기 ]";
+    $("loc-btn").disabled = !!Co.loc || Co.perm.geolocation === "denied";
+    $("mic-btn").textContent = Co.mic.on ? "[ 마이크 끄기 ]" : Co.perm.microphone === "denied" ? "[ 마이크 거부됨 ]" : "[ 마이크 소리 크기 읽게 하기 (녹음 안 함) ]";
+    $("mic-btn").disabled = Co.perm.microphone === "denied";
+  }
+
+  function setupCam() {
+    $("cam-title").textContent = CAM_COPY.title;
+    $("cam-sub").textContent = CAM_COPY.sub;
+    $("cam-note").textContent = CAM_COPY.note;
+    $("cam-quote").textContent = CAM_COPY.quote;
+    $("cam-btn").addEventListener("click", async () => {
+      const Cm = window.ASCII.Cam;
+      if (Cm.state === "live") Cm.release();
+      else await Cm.start();
+      updateCamUi();
+    });
+    $("loc-btn").addEventListener("click", async () => {
+      await window.COLLECT.requestLocation();
+      updateCamUi();
+    });
+    $("mic-btn").addEventListener("click", async () => {
+      if (window.COLLECT.mic.on) window.COLLECT.stopMic();
+      else await window.COLLECT.requestMic();
+      updateCamUi();
+    });
+    updateCamUi();
+  }
+
   function renderFrame(act, p) {
     const { A, B, C, O, cols, rows } = Stage;
     const cx = cols / 2;
@@ -668,6 +806,9 @@
       }
       case "s2":
         OB.s2bg(O, base({ p }));
+        break;
+      case "cam":
+        drawCamAct(O, p);
         break;
       case "t23": {
         OB.s2bg(A, base({ p: 1 }));
@@ -745,7 +886,7 @@
   }
 
   /* ═════════════ chrome + overlays ═════════════ */
-  const ov = { 1: $("ov1"), 2: $("ov2"), 3: $("ov3"), 4: $("ov4"), 5: $("ov5") };
+  const ov = { 1: $("ov1"), 2: $("ov2"), 3: $("ov3"), 4: $("ov4"), 5: $("ov5"), 6: $("ov6") };
   let lastScene = 0;
 
   function setOverlays(act, p, frozen) {
@@ -755,6 +896,7 @@
     ov[3].classList.toggle("is-on", (id === "t23" && p >= 0.8) || id === "s3" || (id === "t34" && p < 0.3));
     ov[4].classList.toggle("is-on", (id === "t34" && p >= 0.5) || id === "s4" || (id === "t45" && p < 0.4));
     ov[5].classList.toggle("is-on", id === "s5" && !frozen);
+    ov[6].classList.toggle("is-on", id === "cam");
     if (id === "t12") {
       const y = Math.floor(p * Stage.rows) * Stage.cellH;
       ov[1].style.clipPath = "inset(" + y + "px 0 0 0)";
@@ -796,7 +938,7 @@
     if (act.id === "tower" && intro < 1) Mo.decode(O, intro, t, 1);
     // entering a scene: the page is read out character by character
     const enter = clamp((now - FX.actAt) / 850, 0, 1);
-    if (enter < 1 && /^s[2-5]$/.test(act.id) && now - S1.start > 2000) Mo.decode(O, enter, t, scene);
+    if (enter < 1 && /^(s[2-5]|cam)$/.test(act.id) && now - S1.start > 2000) Mo.decode(O, enter, t, scene);
     Mo.vignette(O, darkAct ? 0.6 : act.id === "s4" ? 0.3 : 0.2);
     Mo.shimmer(O, t, darkAct ? 0.2 : 0.07);
     let g = now < FX.glitchUntil ? (0.7 * (FX.glitchUntil - now)) / 380 : 0;
@@ -825,6 +967,11 @@
     window.__frozen = frozen;
     current = act;
 
+    if (act.id === "cam") updateCamUi();
+    else if (window.ASCII.Cam && window.ASCII.Cam.state === "live") {
+      window.ASCII.Cam.release(); // the camera never stays on outside its own chapter
+      if (window.COLLECT && window.COLLECT.mic.on) window.COLLECT.stopMic();
+    }
     if (act.id === "tower" || act.id === "t12") S1.update(now);
     if (act.id === "s2" || act.id === "t12") updateS2(act.id === "t12" ? 0 : p);
     if (act.id === "t23" && p > 0.6) updateS3(0, now);
@@ -959,6 +1106,8 @@
     if (window.ASCII.Video) window.ASCII.Video.load("assets/video/telescreen.mp4");
     fetch("vendor/figlet/Doom.flf").then((r) => r.text()).then((t) => { S5.font = OB.parseFlf(t); }).catch(() => {});
     plantCookies();
+    if (window.COLLECT) window.COLLECT.collect().then(() => { D.gpu = window.COLLECT.gpu || D.gpu; });
+    setupCam();
     Cursor.init();
     D.gpu = readGpu();
     Stage.init($("stage"));

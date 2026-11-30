@@ -31,8 +31,8 @@
 
   /* rect in cells; opts: gain 0..1 (brightness), dark (ink is white) */
   Video.draw = (buf, rect, opts) => {
-    const v = Video.video;
-    if (!Video.ready || !v || v.readyState < 2) return false;
+    const v = opts.source || Video.video;
+    if ((!opts.source && !Video.ready) || !v || v.readyState < 2 || !v.videoWidth) return false;
     const w = rect.w;
     const h = rect.h;
     if (Video.canvas.width !== w || Video.canvas.height !== h) {
@@ -53,8 +53,17 @@
       sh = sw / want;
       sy = (v.videoHeight - sh) / 2;
     }
-    ctx.drawImage(v, sx, sy, sw, sh, 0, 0, w, h);
+    if (opts.mirror) {
+      ctx.save();
+      ctx.translate(w, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(v, sx, sy, sw, sh, 0, 0, w, h);
+      ctx.restore();
+    } else {
+      ctx.drawImage(v, sx, sy, sw, sh, 0, 0, w, h);
+    }
     const px = ctx.getImageData(0, 0, w, h).data;
+    if (opts.stats) opts.stats(px, w, h);
     const L = new Float32Array(w * h);
     for (let i = 0; i < w * h; i += 1) L[i] = (px[i * 4] * 0.299 + px[i * 4 + 1] * 0.587 + px[i * 4 + 2] * 0.114) / 255;
     const gain = opts.gain === undefined ? 1 : opts.gain;

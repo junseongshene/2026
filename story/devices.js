@@ -1,0 +1,58 @@
+/* 1984 devices — each chapter borrows ONE device from the novel and uses it as its grammar (not as decoration).
+   `line` = the line of 1984.txt where `quote` starts. Every quote is checked verbatim by scripts/check-sources.mjs.
+   `modern` is the one-line "in reality" counterpart shown beside the quote (no numbers here; numbers live in references). */
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory();
+  else root.STORY_DEVICES = factory();
+})(typeof self !== "undefined" ? self : this, function () {
+  return [
+    { id: "eyes", chapter: "p0", name: "눈이 따라오는 초상", line: 62,
+      quote: "It was one of those pictures which are so contrived that the eyes follow you about when you move. BIG BROTHER IS WATCHING YOU, the caption beneath it ran.",
+      modern: "어느 페이지에 가도 같은 추적기가 따라온다." },
+    { id: "wire", chapter: "i1", name: "언제 보는지 알 수 없다", line: 98,
+      quote: "There was of course no way of knowing whether you were being watched at any given moment. How often, or on what system, the Thought Police plugged in on any individual wire was guesswork. It was even conceivable that they watched everybody all the time.",
+      modern: "국가는 카메라와 알고리즘으로 보고, 우리는 언제 보는지 알 수 없다." },
+    { id: "transmit", chapter: "i2", name: "송수신하는 텔레스크린", line: 94,
+      quote: "The telescreen received and transmitted simultaneously.",
+      modern: "화면은 보여 주는 동시에 보고 있다." },
+    { id: "overheard", chapter: "i3", name: "모든 소리가 들린다", line: 104,
+      quote: "every sound you made was overheard, and, except in darkness, every movement scrutinized.",
+      modern: "쿠키를 지워도 브라우저는 지문으로 남는다." },
+    { id: "scrutinized", chapter: "cam", name: "모든 움직임이 살펴진다", line: 104,
+      quote: "every sound you made was overheard, and, except in darkness, every movement scrutinized.",
+      modern: "카메라는 얼굴보다 먼저 방의 조도와 움직임을 읽는다." },
+    { id: "memoryhole", chapter: "funnel", name: "메모리 홀", line: 1202,
+      quote: "memory holes. When one knew that any document was due for destruction, or even when one saw a scrap of waste paper lying about, it was an automatic action to lift the flap of the nearest memory hole and drop it in",
+      modern: "흩어진 신호는 한 곳으로 모인다." },
+    { id: "jerks", chapter: "ii1", name: "호명과 체조 지적", line: 1157,
+      quote: "'Smith!' screamed the shrewish voice from the telescreen. '6079 Smith W.! Yes, YOU! Bend lower, please! You can do better than that. You're not trying.",
+      modern: "사이트는 당신을 번호로 부르고 행동에 반응한다." },
+    { id: "hate", chapter: "ii5", name: "2분 증오", line: 358,
+      quote: "The next moment a hideous, grinding screech, as of some monstrous machine running without oil, burst from the big telescreen at the end of the room.",
+      modern: "피드는 당신의 시선을 붙잡을 소리를 고른다." },
+    { id: "newspeak", chapter: "ii5", name: "줄어드는 어휘", line: 1663,
+      quote: "Newspeak is the only language in the world whose vocabulary gets smaller every year?",
+      modern: "누를수록 선택지는 좁아진다." },
+    { id: "thoughtcrime", chapter: "iii1", name: "사상범죄", line: 895,
+      quote: "Thoughtcrime does not entail death: thoughtcrime IS death.",
+      modern: "보이는 순간 말을 고르게 된다." },
+    { id: "doublethink", chapter: "iii2", name: "이중사고", line: 1106,
+      quote: "All that was needed was an unending series of victories over your own memory.",
+      modern: "읽지 않은 것을 읽었다고 믿으며 동의를 누른다." },
+    { id: "skull", chapter: "iii3", name: "머릿속의 몇 세제곱센티미터", line: 857,
+      quote: "Nothing was your own except the few cubic centimetres inside your skull.",
+      modern: "숨길 게 없다는 말은 이 문장과 반대편에 있다." },
+    { id: "conscious", chapter: "iv1", name: "깨닫기 전에는 반항하지 못한다", line: 2272,
+      quote: "Until they become conscious they will never rebel, and until after they have rebelled they cannot become conscious.",
+      modern: "알아야 줄일 수 있다." },
+    { id: "diary-date", chapter: "epi", name: "일기의 첫 줄", line: 227,
+      quote: "April 4th, 1984.",
+      modern: "당신의 일기는 오늘 날짜에서 시작한다." },
+    { id: "freedom", chapter: "epi", name: "자유의 정의", line: 2603,
+      quote: "Freedom is the freedom to say that two plus two make four. If that is granted, all else follows.",
+      modern: "" },
+    { id: "victory", chapter: "epi", name: "소설의 결말 (뒤집을 것)", line: 9896,
+      quote: "He had won the victory over himself. He loved Big Brother.",
+      modern: "" },
+  ];
+});
