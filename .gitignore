@@ -1,0 +1,18 @@
+node_modules/
+shots/
+.DS_Store
+*.log
+# internal — kept locally, not published
+CLAUDE.md
+DESIGN.md
+HANDOFF.md
+SCENARIO.md
+NEXT_SESSION_PROMPT.md
+FIGJAM_NARRATIVE_STICKIES.md
+storyboard.md
+story/script.md
+assets/README.md
+assets/ref/
+1984.txt
+eye.html
+scripts/sheet.mjs

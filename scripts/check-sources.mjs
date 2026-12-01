@@ -26,6 +26,20 @@ for (const ch of chapters) {
     if (e.stat && r.verified !== "yes") fail(`chapter ${ch.id}: figure "${e.stat}" cites unverified ref "${e.ref}" (${r.verified})`);
   }
   if (ch.device && !devices.some((d) => d.id === ch.device)) fail(`chapter ${ch.id}: unknown device "${ch.device}"`);
+  const devIds = [ch.device, ...(ch.blocks || []).filter((b) => b.t === "device").map((b) => b.id), ...(ch.caps || []).map((k) => k.device)].filter(Boolean);
+  devIds.forEach((id) => { if (!devices.some((d) => d.id === id)) fail(`chapter ${ch.id}: unknown device "${id}"`); });
+  for (const b of ch.blocks || []) {
+    const cited = [...String(b.text || "").matchAll(/\[\[(\w+)\]\]/g)].map((m) => m[1]);
+    if (b.ref) cited.push(b.ref);
+    for (const id of cited) {
+      const r = refs[id];
+      if (!r) { fail(`chapter ${ch.id}: block cites unknown ref "${id}"`); continue; }
+      // a block that prints a figure may only cite verified sources
+      const body = String(b.text || "").replace(/\[\[\w+\]\]/g, "").replace(/(19|20)\d\d년?/g, "").replace(/\d+월/g, "");
+      const hasFigure = b.t === "stat" || /\d/.test(body);
+      if (hasFigure && r.verified !== "yes") fail(`chapter ${ch.id}: block with a figure cites unverified ref "${id}" (${r.verified})`);
+    }
+  }
 }
 console.log(`chapters checked: ${chapters.length}`);
 

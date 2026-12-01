@@ -16,7 +16,16 @@ const API = { ready: false, headReady: false, bodyReady: false, camModel: false 
 window.ASCII3D = API;
 
 let renderer = null;
-try {
+// no WebGL (or disabled): skip three.js entirely instead of letting it log a context error; the scenes fall back
+const glOk = (() => {
+  try {
+    const t = document.createElement("canvas");
+    return !!(t.getContext("webgl2") || t.getContext("webgl"));
+  } catch (e) {
+    return false;
+  }
+})();
+if (glOk) try {
   THREE.ColorManagement.enabled = false;
   renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: "high-performance" });
   renderer.localClippingEnabled = true;
@@ -406,6 +415,14 @@ if (renderer) {
       });
       if (!mesh) return;
       mesh.material = mat;
+      head.mesh = mesh;
+      // a fixed subset of the scan's vertices: the point cloud the file is made of
+      const pos = mesh.geometry.attributes.position;
+      // seeded random subset (a fixed stride would print the mesh's topology as stripes)
+      const keep = Math.min(1, 9000 / pos.count);
+      const pick = [];
+      for (let i = 0; i < pos.count; i += 1) if (window.ASCII.hash(i, 7, 3) < keep) pick.push(pos.getX(i), pos.getY(i), pos.getZ(i));
+      head.verts = new Float32Array(pick);
       const box = new THREE.Box3().setFromObject(gltf.scene);
       const size = new THREE.Vector3();
       const center = new THREE.Vector3();
@@ -436,6 +453,66 @@ if (renderer) {
     h.plane.constant = -scanY;
     blit(buf, rect, rasterize(h.scene, h.cam, rect.w, rect.h, o.dark === true, [h.plane]), 0);
     return { scanRow: rect.y + (0.5 - scanY / halfH * 0.5) * rect.h, cx: rect.x + rect.w / 2, halfH };
+  };
+
+  /* head scan for the file: a lit field (2×3 samples per cell, for glyph matching) + the projected point cloud.
+     o: lookX, lookY, spin, halfW (world units across half the rect) → { L, LW, LH, pts:[x,y,z…] in cells, n } */
+  const _v = new THREE.Vector3();
+  API.headScan = (rect, o) => {
+    if (!API.headReady || rect.w < 12 || rect.h < 8) return null;
+    const h = head;
+    const wc = rect.w;
+    const hc = rect.h;
+    ortho(h.cam, o.halfW || 1.9, wc, hc);
+    h.cam.position.y = o.camY || 0;
+    h.cam.updateMatrixWorld();
+    h.group.rotation.set(clamp(o.lookY, -1, 1) * 0.16, clamp(o.lookX, -1, 1) * 0.62 + (o.spin || 0), 0);
+    h.plane.constant = 99; // no clipping: the file decides what is drawn
+    const W = wc * 2;
+    const H = hc * 3;
+    const rt = ensureRT(W, H);
+    rt.lit.viewport.set(0, 0, W, H);
+    renderer.setRenderTarget(rt.lit);
+    renderer.clear();
+    renderer.render(h.scene, h.cam);
+    renderer.setRenderTarget(null);
+    renderer.readRenderTargetPixels(rt.lit, 0, 0, W, H, rt.a);
+    const L = API._L && API._L.length === W * H ? API._L : (API._L = new Float32Array(W * H));
+    const A = API._A && API._A.length === W * H ? API._A : (API._A = new Float32Array(W * H));
+    for (let y = 0; y < H; y += 1) {
+      const src = (H - 1 - y) * W;
+      for (let x = 0; x < W; x += 1) {
+        const i = (src + x) * 4;
+        A[y * W + x] = rt.a[i + 3] / 255;
+        L[y * W + x] = rt.a[i] / 255;
+      }
+    }
+    // stretch the shading over the covered pixels so eyes, nostrils and lips separate
+    let lo = 1;
+    let hi = 0;
+    for (let i = 0; i < W * H; i += 1) {
+      if (A[i] < 0.5) continue;
+      if (L[i] < lo) lo = L[i];
+      if (L[i] > hi) hi = L[i];
+    }
+    const rg = Math.max(0.05, hi - lo);
+    for (let i = 0; i < W * H; i += 1) if (A[i] > 0) L[i] = clamp((L[i] - lo) / rg, 0, 1);
+    let pts = null;
+    if (h.verts) {
+      h.group.updateMatrixWorld(true);
+      const m = h.mesh.matrixWorld;
+      const n = h.verts.length / 3;
+      pts = API._P && API._P.length === n * 3 ? API._P : (API._P = new Float32Array(n * 3));
+      for (let i = 0; i < n; i += 1) {
+        _v.set(h.verts[i * 3], h.verts[i * 3 + 1], h.verts[i * 3 + 2]).applyMatrix4(m);
+        const z = _v.z;
+        _v.project(h.cam);
+        pts[i * 3] = (_v.x * 0.5 + 0.5) * wc;
+        pts[i * 3 + 1] = (0.5 - _v.y * 0.5) * hc;
+        pts[i * 3 + 2] = z;
+      }
+    }
+    return { L, A, LW: W, LH: H, pts };
   };
 
   API._cctv = typeof cctv !== 'undefined' ? cctv : null;

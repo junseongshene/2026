@@ -220,7 +220,37 @@
     const lookX = clamp((ptr.x - cx) / cx, -1, 1);
     const lookY = clamp((ptr.y - cy) / cy, -1, 1);
     const openAmt = p > 0.9 ? 1 : 0.55 + 0.45 * Math.min(1, p / 0.9);
-    if (ready3d() && hw >= 9) {
+    const EYE = window.ASCII.Eye;
+    if (EYE && rTop >= 5) {
+      // the eye is seen through the open top of the shaft; its face fits inside the opening
+      const W = rTop / 1.5;
+      const w = Math.min(cols, Math.ceil(rTop * 2.2));
+      const h = rows;
+      const rect = { x: Math.round(cx - w / 2), y: -Math.round((c.lift || 0) * rows), w, h };
+      const d = Math.hypot(ptr.x - cx, (ptr.y - cy) * aspect) / (cols * 0.5);
+      const Cm = window.ASCII.Cam;
+      const live = Cm && Cm.state === "live" ? Cm.video : null;
+      const room = live && Cm.stats ? Cm.stats.lum : 0.4;
+      const info = EYE.draw(buf, rect, {
+        lookX, lookY: lookY * 0.8, open: c.gate ? 0.12 : openAmt, dark: true, t, reduced: !t,
+        scale: (W * 2) / w, pupil: 0.24 + 0.26 * clamp(d, 0, 1) - 0.12 * (room - 0.4), video: live,
+        gain: c.gate ? 0.35 : 1,
+      });
+      if (info && p > 0.45 && !c.gate) {
+        const bx = Math.round(info.W * 1.12);
+        const by = Math.round((info.W * 0.42) / aspect) + 2;
+        const x0 = Math.round(info.cx - bx);
+        const y0 = Math.round(info.cy - by);
+        const x1 = Math.round(info.cx + bx);
+        const y1 = Math.round(info.cy + by);
+        bracket(buf, x0, y0, x1, y1, 6);
+        buf.text(x0, y0 - 1, "SUBJECT: YOU", 0);
+        const g = "GAZE " + String(Math.round(ptr.x)).padStart(3, "0") + "," + String(Math.round(ptr.y)).padStart(3, "0");
+        buf.text(x1 - g.length + 1, y1 + 1, g, 0);
+        const ir = "IRIS " + Math.round(info.irisX) + "," + Math.round(info.irisY) + "  PUPIL " + Math.round(EYE.pupil() * 100);
+        buf.text(x0, y1 + 1, ir, 0, 170);
+      }
+    } else if (ready3d() && hw >= 9) {
       const w = Math.min(Math.floor(cols * 0.8), Math.ceil(hw * 2.1));
       const h = Math.min(rows, Math.ceil(w / aspect) + 2);
       const rect = { x: Math.round(cx - w / 2), y: Math.round(cy - h / 2), w, h };
@@ -683,7 +713,16 @@
     const lookX = clamp((ptr.x - cx) / cx, -1, 1);
     const lookY = clamp((ptr.y - cy) / cy, -1, 1);
     const open = c.open != null ? c.open : c.dark ? 0.6 + 0.1 * Math.sin(t * 0.8) : 1;
-    if (ready3d()) {
+    if (window.ASCII.Eye) {
+      const w = Math.round(cols * 0.7);
+      const h = Math.round(rows * 0.84);
+      const rect = { x: Math.round(cx - w / 2), y: Math.round(cy - h / 2), w, h };
+      buf.blank(rect.x, rect.y, rect.x + w, rect.y + h);
+      const Cm = window.ASCII.Cam;
+      const info = window.ASCII.Eye.draw(buf, rect, { lookX, lookY, open, dark: true, t, reduced: !t, scale: 0.6, gain: 0.25 + 0.75 * b, video: Cm && Cm.state === "live" ? Cm.video : null });
+      const tag = c.tag || "SUBJECT: YOU";
+      buf.text(Math.round(info.cx + info.W) - tag.length, Math.round(info.cy - info.W * 0.62 / aspect) - 2, tag, 0);
+    } else if (ready3d()) {
       const w = Math.round(cols * 0.5);
       const h = Math.round(rows * 0.5);
       const rect = { x: Math.round(cx - w / 2), y: Math.round(cy - h / 2), w, h };

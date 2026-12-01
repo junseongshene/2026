@@ -1,5 +1,5 @@
 /* Webcam → ASCII self-portrait.
-   The camera only starts after a button press and the browser's own permission prompt.
+   The camera starts from the entry gate (a user gesture) and the browser's own permission prompt.
    Frames are drawn into the cell buffer and analysed in memory; nothing is recorded or sent.
    Inferences are deliberately mundane (light, motion, colour, face count when the browser can do it) — never identity,
    emotion, age, gender or ethnicity. */
@@ -24,7 +24,8 @@
 
   Cam.supported = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 
-  Cam.start = async () => {
+  /* stream (optional): a MediaStream already granted at the gate, so the visitor sees one prompt, not two */
+  Cam.start = async (shared) => {
     if (Cam.state === "live" || Cam.state === "asking") return Cam.state === "live";
     if (!Cam.supported()) {
       Cam.state = "unavailable";
@@ -32,7 +33,8 @@
     }
     Cam.state = "asking";
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+      const vt = shared && shared.getVideoTracks()[0];
+      const stream = vt ? new MediaStream([vt]) : await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
       const v = document.createElement("video");
       v.muted = true;
       v.playsInline = true;

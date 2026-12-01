@@ -1,6 +1,6 @@
 /* collect.js — everything a page can quietly learn about a visitor, gathered in one place.
    NOTHING here is transmitted. Values live in memory (and the 3 first-party cookies planted in main.js).
-   Camera / microphone / location only run after an explicit button press + the browser's own permission prompt. */
+   Camera / microphone / location are requested once, from the entry gate (user gesture) + the browser's own permission prompt. */
 (() => {
   "use strict";
   const hex = (n) => (n >>> 0).toString(16).padStart(8, "0");
@@ -300,9 +300,10 @@
 
   let micCtx = null;
   let micStream = null;
-  C.requestMic = async () => {
+  C.requestMic = async (shared) => {
     try {
-      micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const at = shared && shared.getAudioTracks()[0];
+      micStream = at ? new MediaStream([at]) : await navigator.mediaDevices.getUserMedia({ audio: true });
       micCtx = new (window.AudioContext || window.webkitAudioContext)();
       const src = micCtx.createMediaStreamSource(micStream);
       const an = micCtx.createAnalyser();
