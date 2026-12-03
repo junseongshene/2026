@@ -1,0 +1,13 @@
+/* figs_b: sweeney · inference · penney · segments · auction. Monospace text only, steps only. */
+.fb__ln { white-space: pre; overflow: hidden; max-width: 100%; line-height: 1.5; }
+.fb__hd { display: flex; justify-content: space-between; align-items: baseline; gap: 0 2ch; flex-wrap: wrap; line-height: 1.5; max-width: 100%; }
+.fb__hd .fb__lab { font-size: 13px; min-width: 0; }
+.fb__val { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fb__pan { margin: 0 0 14px; }
+.fb__pan:last-of-type { margin-bottom: 0; }
+.fb__gap { height: 0.75em; }
+.fb__bold { font-weight: 700; }
+.fb__note { margin-top: 8px; }
+.fz--b-seg .fb__ln, .fz--b-auc .fb__ln { line-height: 1.55; }
+.fz--b-pen .fb__ln { line-height: 1.5; }
+.fz--b-auc .fb__log { min-height: calc(5 * 1.55em); }

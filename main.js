@@ -166,7 +166,6 @@
   const FX = { scene: "", sceneAt: 0, glitchUntil: 0, clickAt: -1e9, cx: 0, cy: 0 };
   let pinOf = null;
   let lastT = performance.now();
-  let lastRail = "";
 
   function holesFor(rects) {
     const cr = Stage.canvas.getBoundingClientRect();
@@ -176,14 +175,6 @@
       x1: Math.ceil((r.right - cr.left) / Stage.cellW) + 1,
       y1: Math.ceil((r.bottom - cr.top) / Stage.cellH),
     }));
-  }
-
-  function railText(c) {
-    if (!c) return "";
-    const d = (window.STORY_DEVICES || []).find((x) => x.id === c.device);
-    const part = /^(I|II|III|IV)$/.test(c.part) ? "PART " + c.part : c.part;
-    const title = c.title || (d ? d.name : "");
-    return [part, c.num, title].filter(Boolean).join("  ·  ");
   }
 
   function applyMotion(id, dark, now) {
@@ -214,18 +205,11 @@
     const m = E.measure();
     const capRects = E.captions(m.stage);
     if (m.stage && !Gate.open) {
-      const rr = $("rail").getBoundingClientRect();
-      if (rr.width) capRects.push(rr);
       capRects.push($("rec-time").parentElement.getBoundingClientRect());
     }
     const holes = holesFor(capRects);
 
     // chrome
-    const rt = Gate.open ? "" : railText(m.chap);
-    if (rt !== lastRail) {
-      lastRail = rt;
-      $("rail").textContent = rt;
-    }
     const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     $("bar").style.transform = "scaleX(" + clamp(window.scrollY / max, 0, 1) + ")";
     const sec = stateApi ? stateApi.getSessionSeconds() : 0;
@@ -248,7 +232,6 @@
     const onPaper = !Gate.open && (!m.stage || m.stage.cover < window.innerHeight * 0.5);
     E.readerTick(now, D, onPaper);
     if (window.ASCII.Face) window.ASCII.Face.tick(now);
-    if (window.WATCH) window.WATCH.tick(now, D, onPaper);
 
     // paper only on screen: the renderer sleeps
     if (!m.stage || !m.scene) return;
@@ -383,7 +366,7 @@
   }
 
   const fontReady = Promise.race([
-    Promise.all([document.fonts.load('12px "IBM Plex Mono"'), document.fonts.load("600 12px Pretendard")]),
+    Promise.all([document.fonts.load('12px "IBM Plex Mono"'), document.fonts.load("600 12px Pretendard"), document.fonts.load("600 12px KR", "가"), document.fonts.load("700 12px KR", "가"), document.fonts.load("400 12px KR", "가")]),
     new Promise((r) => setTimeout(r, 3000)),
   ]);
   fontReady.then(init, init);

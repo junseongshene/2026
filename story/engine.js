@@ -222,7 +222,7 @@
     colophon() {
       const c = el("footer", "colophon mono");
       c.append(el("p", null, "Eye: \"A blue eye\", 8thstar, Wikimedia Commons (CC BY-SA 3.0) — reduced to grey channels and set in type · 3D head scan: Lee Perry-Smith (CC BY 3.0)"));
-      c.append(el("p", null, "three.js · FIGlet \"Doom\" · IBM Plex Mono · Pretendard · Nineteen Eighty-Four, Project Gutenberg Australia"));
+      c.append(el("p", null, "three.js · FIGlet \"Doom\" · IBM Plex Mono · Pretendard · YMG 문체고딕 · SM 세고딕 · Nineteen Eighty-Four, Project Gutenberg Australia"));
       c.append(el("p", null, "이 페이지가 읽은 값은 이 브라우저 탭 안에만 있고, 어떤 서버로도 보내지 않는다."));
       return c;
     },

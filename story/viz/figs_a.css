@@ -1,0 +1,43 @@
+/* figs_a: pew · blacklight · cctv · ijop · fingerprint. Ink/paper only, grey for off states. No gradients/shadows/radii/fades. */
+.fa-line { margin: 12px 0 0; white-space: normal; display: flex; flex-wrap: wrap; column-gap: 3ch; align-items: baseline; }
+.fa-nw { white-space: pre; display: inline-block; margin-right: 1.6em; }
+
+/* pew */
+.fa-grid { white-space: pre; overflow: hidden; line-height: 1.2; max-width: 100%; }
+.fa-row { height: 1.2em; }
+.fa-tally { white-space: pre; font-size: 14px; margin-top: 10px; }
+.fa-leg { font-size: 11px; margin-top: 4px; }
+
+/* blacklight */
+.fa-wf { white-space: pre; overflow: hidden; line-height: 1.45; max-width: 100%; border-top: 1px solid var(--ink); border-bottom: 1px solid #d9d9d9; padding: 6px 0; min-height: calc(14 * 1.45em + 12px); }
+.is-narrow .fa-wf { min-height: calc(12 * 1.45em + 12px); }
+.fa-wf__ln { height: 1.45em; overflow: hidden; }
+.fa-wf__ln.is-s .fa-wf__a, .fa-wf__ln.is-c .fa-wf__a { font-weight: 700; }
+.fa-wf__ln.is-t { color: var(--gray); }
+.fa-wf__ln.is-t .fa-wf__b { color: var(--ink); }
+.fa-wf__ln.is-c { color: var(--faint); }
+.fa-wf__ln.is-c .fa-wf__a { font-weight: 400; }
+.fa-sum { white-space: pre; font-size: 12px; flex-wrap: nowrap; overflow: hidden; margin-top: 10px; }
+
+/* cctv */
+.fa-cc { white-space: pre; overflow: hidden; line-height: 1.25; max-width: 100%; }
+.fa-cc__row { height: 1.25em; }
+.fa-cc__leg { margin: 10px 0 0; border-top: 1px solid var(--ink); padding-top: 6px; display: grid; grid-template-columns: repeat(4, var(--cc-w, 14ch)); }
+.fz--cc.is-narrow .fa-cc__leg { grid-template-columns: repeat(2, 1fr); column-gap: 2ch; }
+.fa-cc__lr { display: flex; gap: 1.5ch; white-space: nowrap; }
+.fa-cc__y { color: var(--gray); margin-right: 1.4em; }
+.fa-cc__lr.fz-b .fa-cc__y { color: var(--ink); }
+.fa-cc__d { margin-top: 10px; white-space: pre; font-size: 12px; flex-wrap: nowrap; overflow: hidden; }
+.fz--cc.is-xs .fa-cc__d { white-space: normal; }
+
+/* ijop */
+.fz-rule.is-scan .fz-rule__x, .fz-rule.is-scan .fz-rule__id { background: var(--ink); color: var(--paper); }
+.fz-rule.is-hit, .fz-rule.is-hit > * { background: var(--ink); color: var(--paper); }
+.fz-rule.is-hit .fz-rule__out.fz-inv { background: var(--paper); color: var(--ink); }
+
+/* fingerprint */
+.fa-fp__meter { white-space: pre; font-size: 12px; margin-top: 10px; flex-wrap: nowrap; overflow: hidden; }
+.fa-fp__bits { margin-top: 10px; white-space: pre; overflow: hidden; line-height: 1.3; font-size: 12px; letter-spacing: 0.15em; max-width: 100%; }
+.fa-fp__bl { height: 1.3em; overflow: hidden; }
+.fz--fp.is-xs .fa-fp__bits { letter-spacing: 0; }
+.fz-fp__hash { overflow: hidden; }

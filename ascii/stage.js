@@ -226,7 +226,7 @@ void main() {
       a.fillStyle = "#fff";
       a.textBaseline = "alphabetic";
       if (wide) {
-        a.font = "600 " + this.fs * 1.12 * dpr * 2 + 'px Pretendard, "Pretendard Variable", sans-serif';
+        a.font = "600 " + this.fs * 1.12 * dpr * 2 + 'px KR, Pretendard, "Pretendard Variable", sans-serif';
         a.textAlign = "center";
         a.fillText(String.fromCodePoint(code), x + this.sw, y + this.atlasBase);
       } else {
@@ -379,7 +379,7 @@ void main() {
         }
       }
       if (wides.length) {
-        ctx.font = "600 " + fs * 1.12 + 'px Pretendard, "Pretendard Variable", sans-serif';
+        ctx.font = "600 " + fs * 1.12 + 'px KR, Pretendard, "Pretendard Variable", sans-serif';
         ctx.textAlign = "center";
         for (let i = 0; i < wides.length; i += 4) {
           const key = wides[i + 3];

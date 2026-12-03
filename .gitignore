@@ -16,3 +16,10 @@ assets/ref/
 1984.txt
 eye.html
 scripts/sheet.mjs
+
+# source fonts (originals)
+Fonts/*.ttf
+Fonts/*.otf
+Fonts/*복사본*
+fonts/*.ttf
+fonts/*.otf

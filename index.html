@@ -3,12 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>우리는 언제나 보이고 있다 — 1984 / 2026</title>
+  <title>2026</title>
   <link rel="preload" href="fonts/IBMPlexMono-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/IBMPlexMono-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/KR-SM_Segothic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/KR-YMG-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css?v=m4">
   <link rel="stylesheet" href="story/viz/figures.css?v=m4">
+  <link rel="stylesheet" href="story/viz/figs_c.css?v=m5">
+  <link rel="stylesheet" href="story/viz/figs_a.css?v=m5">
+  <link rel="stylesheet" href="story/viz/figs_b.css?v=m5">
 </head>
 <body>
   <canvas id="stage" aria-hidden="true"></canvas>
@@ -38,7 +43,6 @@
   <div class="chrome" aria-hidden="true">
     <span class="rec-dot" id="rec-dot">●</span>
     <div class="chrome__bar" id="bar"></div>
-    <p class="chrome__rail mono" id="rail"></p>
     <p class="chrome__rec mono"><span class="chrome__cam" id="cam-ind" hidden>CAM</span><span class="chrome__mic" id="mic-ind" hidden>MIC</span>REC <span id="rec-time">00:00:00</span></p>
   </div>
 
@@ -72,7 +76,9 @@
   <script src="story/engine.js?v=m4"></script>
   <script src="story/viz/basic.js?v=m4"></script>
   <script src="story/viz/figures.js?v=m4"></script>
-  <script src="story/watch.js?v=m4"></script>
+  <script src="story/viz/figs_c.js?v=m5"></script>
+  <script src="story/viz/figs_a.js?v=m5"></script>
+  <script src="story/viz/figs_b.js?v=m5"></script>
   <script src="story/stages.js?v=m4"></script>
   <script src="main.js?v=m4"></script>
   <script type="module" src="ascii/render3d.js?v=m4"></script>
